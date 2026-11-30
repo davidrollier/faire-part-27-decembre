@@ -46,7 +46,7 @@ img,video{max-width:100%;display:block}
 /* ---------- Opening ---------- */
 .opening-cta{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;transition:opacity .5s ease}
 .hero.playing .opening-cta,.hero.open .opening-cta{opacity:0;pointer-events:none}
-.seal-hint{position:absolute;top:100%;margin-top:.7rem;pointer-events:none;font-size:.68rem;letter-spacing:.22em}
+.seal-hint{position:absolute;top:100%;margin-top:.7rem;cursor:pointer;font-size:.68rem;letter-spacing:.22em}
 .seal{position:relative;width:124px;height:124px;border:0;padding:0;cursor:pointer;background:url(media/sceau.png) center/contain no-repeat;color:transparent;font-size:0;filter:drop-shadow(0 6px 10px rgba(110,30,25,.35));animation:sealPulse 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
 /* Waiting effect: the seal breathes and glows, two soft rings ripple out to invite a tap */
 .seal::before,.seal::after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px solid rgba(255,236,214,.95);box-shadow:0 0 18px 4px rgba(238,122,85,.55);opacity:0;animation:sealRing 2.2s ease-out infinite;pointer-events:none}
@@ -204,7 +204,7 @@ form .btn{justify-self:center;margin-top:.4rem}
     </div>
     <div class="opening-cta">
       <button class="seal" id="openBtn" aria-label="Ouvrir le faire-part"></button>
-      <span class="seal-label seal-hint" aria-hidden="true">Cliquez au-dessus</span>
+      <span class="seal-label seal-hint" aria-hidden="true" onclick="document.getElementById('openBtn').click()">Ouvrez ici</span>
     </div>
     <div class="hero-text pad">
       <span class="eyebrow">Réception</span>
