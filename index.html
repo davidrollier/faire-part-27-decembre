@@ -377,7 +377,7 @@ form .btn{justify-self:center;margin-top:.4rem}
 
   // RSVP. RSVP_URL = Google Apps Script web app bound to the guest Sheet; empty = mockup mode (nothing sent).
   // A personal link ?i=CODE loads that invitation (name + how many adults/children it covers) and the answer lands on its row.
-  var RSVP_URL='https://script.google.com/macros/s/AKfycbwUBC74_nZ3VOvqF3RtPGp2DA6NUKC_k3MB-lyobSamBTkUmCVu1iEUpJSCb5ewcvAk/exec';
+  var RSVP_URL='https://script.google.com/macros/s/AKfycbwP6ahHvSzDhqCc5PFuonVInHjeix41ao5H_7JxoKy2J30HVRqxmgmq17vZh-Kvmkdc/exec';
   var form=document.getElementById('rsvpForm'),fa=document.getElementById('f-adults'),fk=document.getElementById('f-kids'),cn=document.getElementById('countNote'),cs=document.getElementById('counts');
   var tf=document.getElementById('telField'),ti=document.getElementById('f-tel'),rb=document.getElementById('rsvpBtn'),fn=document.getElementById('f-name');
   var code=(new URLSearchParams(location.search).get('i')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
