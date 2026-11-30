@@ -69,7 +69,9 @@ html.locked body{position:fixed;top:0;left:0;right:0} /* iOS Safari ignores over
 .hero .stage video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
 #heroLoop{inset:auto;top:4%;left:0;width:100%;height:92%;object-position:50% 80%}
 .place-line{margin-top:1.1rem}
-#curtain{z-index:1;opacity:1}
+#curtain{z-index:1;opacity:1;background:url(media/rideau-poster.jpg) center/cover no-repeat}
+/* iOS draws video posters letterboxed (ignores object-fit): the still frames are CSS backgrounds instead */
+#heroLoop{background:url(media/boucle-poster.jpg) 50% 80%/cover no-repeat}
 
 .hero.open #curtain{opacity:0;visibility:hidden}
 .hero-text{position:absolute;z-index:2;inset:0 0 auto;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease;padding-top:6%;text-shadow:0 0 14px var(--paper),0 0 4px var(--paper);text-align:center;display:flex;flex-direction:column;align-items:center;gap:.15rem}
@@ -191,8 +193,8 @@ form .btn{justify-self:center;margin-top:.4rem}
 <main class="card">
   <section class="hero" id="hero">
     <div class="stage">
-      <video id="heroLoop" src="media/boucle-plage.mp4" poster="media/boucle-poster.jpg" muted loop playsinline preload="auto" aria-label="Aquarelle animée d'une plage de l'île Maurice : cocotiers, lagon turquoise, pirogue et Le Morne"></video>
-      <video id="curtain" src="media/rideau.mp4" poster="media/rideau-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+      <video id="heroLoop" src="media/boucle-plage.mp4" muted loop playsinline preload="auto" aria-label="Aquarelle animée d'une plage de l'île Maurice : cocotiers, lagon turquoise, pirogue et Le Morne"></video>
+      <video id="curtain" src="media/rideau.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
     </div>
     <div class="opening-cta">
       <button class="seal" id="openBtn" aria-label="Ouvrir le faire-part"></button>
