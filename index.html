@@ -154,6 +154,14 @@ html.locked body{position:fixed;top:0;left:0;right:0} /* iOS Safari ignores over
 .full-btn{margin-top:1rem;font-family:var(--f-display);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--blush);border-radius:999px;padding:.7rem 1.3rem;cursor:pointer}
 .full-btn:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .full-btn::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--look);margin-right:.6em;vertical-align:-.05em;transition:background-color .45s}
+/* Music: a ~29 s seamless sega loop starts with the seal tap (browsers need a gesture); small round button to mute it */
+.music-btn{position:fixed;z-index:40;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1px solid var(--blush);background:rgba(252,245,229,.92);color:var(--hibiscus);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(74,47,42,.18);opacity:0;pointer-events:none;transition:opacity .5s ease;-webkit-tap-highlight-color:transparent}
+.music-btn.show{opacity:1;pointer-events:auto}
+.music-btn svg{width:22px;height:22px}
+.music-btn .off{display:none}
+.music-btn[aria-pressed="true"] .on{display:none}
+.music-btn[aria-pressed="true"] .off{display:block}
+.music-btn:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 /* Full-screen colour swatch to hold the phone next to an outfit */
 .swatch-full{position:fixed;inset:0;z-index:50;background:var(--sw);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 1.5rem max(2rem,env(safe-area-inset-bottom));color:var(--sw-ink);opacity:0;pointer-events:none;transition:opacity .3s ease,background-color .35s ease;touch-action:pan-y}
 .swatch-full.show{opacity:1;pointer-events:auto}
@@ -322,6 +330,7 @@ form .btn{justify-self:center;margin-top:.4rem}
   </section>
 </main>
 
+<button type="button" class="music-btn" id="musicBtn" aria-label="Couper la musique" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
 <div class="swatch-full" id="swatchFull" role="dialog" aria-modal="true" aria-label="Couleur en plein écran" hidden>
   <button type="button" class="sf-close" id="sfClose" aria-label="Fermer">×</button>
   <div class="sf-name" id="sfName"></div>
@@ -449,6 +458,29 @@ form .btn{justify-self:center;margin-top:.4rem}
   let x0=null;ov.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
   ov.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)pick(i+(dx<0?1:-1));x0=null});
   pick(0);
+})();
+
+/* Music: Raymond Vincent, "Sega Instrumental 2" (loop of the first ~29 s, crossfaded seam). Web Audio loops gaplessly;
+   navigator.audioSession 'playback' lets it play even with the iPhone silent switch on (Safari 17+). */
+(()=>{
+  const SRC='media/sega-boucle.mp3',VOL=.75,btn=document.getElementById('musicBtn');
+  let ctx=null,gain=null,started=false,muted=false,data=fetch(SRC).then(r=>r.arrayBuffer()).catch(()=>null);
+  function start(){
+    if(started)return;started=true;
+    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);if(ctx.resume)ctx.resume();
+    btn.classList.add('show');
+    data.then(a=>a&&new Promise((res,rej)=>ctx.decodeAudioData(a.slice(0),res,rej))).then(b=>{
+      if(!b)return;const src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(gain);src.start();
+      if(!muted)gain.gain.setTargetAtTime(VOL,ctx.currentTime,.9);
+    }).catch(()=>{});
+  }
+  function setMuted(m){muted=m;btn.setAttribute('aria-pressed',m);btn.setAttribute('aria-label',m?'Remettre la musique':'Couper la musique');
+    if(gain)gain.gain.setTargetAtTime(m?0:VOL,ctx.currentTime,.25);}
+  btn.addEventListener('click',()=>setMuted(!muted));
+  document.getElementById('openBtn').addEventListener('click',start);
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():ctx.resume();});
 })();
 </script>
 
