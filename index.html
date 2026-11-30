@@ -188,6 +188,12 @@ form .btn{justify-self:center;margin-top:.4rem}
 .field-note{font-size:.78rem;letter-spacing:0;text-transform:none;color:var(--ink-soft)}
 .counts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .counts[hidden],#telField[hidden]{display:none}
+.pays{display:grid;gap:.4rem}
+.pays[hidden]{display:none}
+.pays-q{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.flags span{display:flex;align-items:center;justify-content:center;gap:.5rem}
+.flags svg{width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px rgba(74,47,42,.15);flex:none}
+
 .count-note{grid-column:1/-1;margin:0;font-size:.8rem;color:var(--ink-soft);text-align:center}
 .thanks{text-align:center;padding:1.4rem;border:1px dashed var(--coral);border-radius:16px;margin-top:1.6rem}
 .thanks p{margin:.3rem 0 0}
@@ -300,11 +306,18 @@ form .btn{justify-self:center;margin-top:.4rem}
     <p class="lede">Merci de nous répondre avant le 1<sup>er</sup> octobre 2027.</p>
     <form id="rsvpForm">
       <label for="f-name">Nom et prénom<input id="f-name" name="name" autocomplete="name" required placeholder="Ex. Marie Laval"></label>
-      <label for="f-tel" id="telField">Numéro WhatsApp<input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Ex. +33 6 12 34 56 78 ou +230 5 123 4567"><small class="field-note">Pour vous ajouter au groupe d’infos du mariage</small></label>
       <div class="choice" role="radiogroup" aria-label="Présence">
         <label><input type="radio" id="f-yes" name="presence" value="oui" checked><span>Avec joie, je serai là</span></label>
         <label><input type="radio" id="f-no" name="presence" value="non"><span>Je ne pourrai pas venir</span></label>
       </div>
+      <div class="pays" id="paysField" role="radiogroup" aria-label="Vous venez de">
+        <span class="pays-q">Vous venez de</span>
+        <div class="choice flags">
+          <label><input type="radio" name="pays" value="France" id="p-fr"><span><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>France</span></label>
+          <label><input type="radio" name="pays" value="Maurice" id="p-mu"><span><svg viewBox="0 0 4 4" aria-hidden="true"><rect width="4" height="1" fill="#EA2839"/><rect y="1" width="4" height="1" fill="#1A206D"/><rect y="2" width="4" height="1" fill="#FFD500"/><rect y="3" width="4" height="1" fill="#00A551"/></svg>Maurice</span></label>
+        </div>
+      </div>
+      <label for="f-tel" id="telField">Numéro WhatsApp<input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Ex. +33 6 12 34 56 78"><small class="field-note">Pour vous ajouter au groupe d’infos du mariage</small></label>
       <div class="counts" id="counts">
         <label for="f-adults">Adultes<select id="f-adults" name="adults"><option>1</option><option selected>2</option></select></label>
         <label for="f-kids">Enfants<select id="f-kids" name="kids"><option selected>0</option><option>1</option><option>2</option><option>3</option></select></label>
@@ -413,9 +426,16 @@ form .btn{justify-self:center;margin-top:.4rem}
   function caps(a,k){maxA=Math.max(1,Math.min(2,a));maxK=Math.max(0,Math.min(3,k));opts(fa,1,maxA,maxA);opts(fk,0,maxK,0);document.querySelector('label[for=f-kids]').hidden=maxK===0;upd();}
   fa.addEventListener('change',upd);fk.addEventListener('change',upd);
   var no=function(){return document.getElementById('f-no').checked};
-  function presence(){var n=no();cs.hidden=n;tf.hidden=n;ti.required=!n;rb.textContent=n?'Envoyer ma réponse':'Confirmer ma présence';
+  function presence(){var n=no(),fr=pays()==='France';cs.hidden=n;pf.hidden=n;tf.hidden=n||!fr;ti.required=!n&&fr;rb.textContent=n?'Envoyer ma réponse':'Confirmer ma présence';
     var tail=RSVP_URL?'':' Ceci est une maquette : rien n’a été envoyé.';
     document.getElementById('thanksText').textContent=(n?'Merci de nous avoir prévenus, vous nous manquerez.':'Votre réponse est notée, à très vite à Maurice !')+tail;}
+  // France / Maurice: guessed from the browser (time zone, then language region), the guest can switch it. Phone asked only for France.
+  var pf=document.getElementById('paysField');
+  function pays(){var c=document.querySelector('input[name=pays]:checked');return c?c.value:'France';}
+  (function(){var mu=false;try{mu=/Mauritius/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');}catch(e){}
+    if(!mu)mu=(navigator.languages||[navigator.language||'']).some(function(l){return /^mfe|-MU$/i.test(l);});
+    document.getElementById(mu?'p-mu':'p-fr').checked=true;})();
+  document.querySelectorAll('input[name=pays]').forEach(function(r){r.addEventListener('change',presence);});
   document.querySelectorAll('input[name=presence]').forEach(function(r){r.addEventListener('change',presence);});presence();caps(2,3);
   if(RSVP_URL&&code){fetch(RSVP_URL+'?i='+encodeURIComponent(code)).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.ok)return;fn.value=d.nom||'';caps(d.adultes||2,d.enfants==null?3:d.enfants);
@@ -425,7 +445,7 @@ form .btn{justify-self:center;margin-top:.4rem}
     e.preventDefault();
     var done=function(){form.hidden=true;document.getElementById('thanks').hidden=false;};
     if(!RSVP_URL){done();return;}
-    var data={code:code,nom:fn.value.trim(),presence:no()?'Non':'Oui',tel:no()?'':ti.value.trim(),adultes:no()?0:+fa.value,enfants:no()?0:+fk.value,message:document.getElementById('f-msg').value.trim()};
+    var data={code:code,nom:fn.value.trim(),presence:no()?'Non':'Oui',pays:no()?'':pays(),tel:(no()||pays()!=='France')?'':ti.value.trim(),adultes:no()?0:+fa.value,enfants:no()?0:+fk.value,message:document.getElementById('f-msg').value.trim()};
     rb.disabled=true;rb.textContent='Envoi…';
     fetch(RSVP_URL,{method:'POST',body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok)done();else throw 0;})
       .catch(function(){rb.disabled=false;presence();alertBox('Oups, la réponse n’est pas partie. Vérifiez votre connexion et réessayez.');});
