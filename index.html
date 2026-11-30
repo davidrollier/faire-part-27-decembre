@@ -47,10 +47,15 @@ img,video{max-width:100%;display:block}
 .opening-cta{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;transition:opacity .5s ease}
 .hero.playing .opening-cta,.hero.open .opening-cta{opacity:0;pointer-events:none}
 .seal-hint{position:absolute;top:100%;margin-top:.7rem;pointer-events:none;font-size:.68rem;letter-spacing:.22em}
-.seal{width:124px;height:124px;border:0;padding:0;cursor:pointer;background:url(media/sceau.png) center/contain no-repeat;color:transparent;font-size:0;filter:drop-shadow(0 6px 10px rgba(110,30,25,.35));animation:breathe 2.6s ease-in-out infinite}
+.seal{position:relative;width:124px;height:124px;border:0;padding:0;cursor:pointer;background:url(media/sceau.png) center/contain no-repeat;color:transparent;font-size:0;filter:drop-shadow(0 6px 10px rgba(110,30,25,.35));animation:sealPulse 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+/* Waiting effect: the seal breathes and glows, two soft rings ripple out to invite a tap */
+.seal::before,.seal::after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px solid rgba(255,236,214,.95);box-shadow:0 0 18px 4px rgba(238,122,85,.55);opacity:0;animation:sealRing 2.2s ease-out infinite;pointer-events:none}
+.seal::after{animation-delay:1.1s}
+.seal:active{transform:scale(.94)}
 .seal:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
 .seal-label{white-space:nowrap;font-family:var(--f-display);font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ink);background:rgba(251,247,234,.88);padding:.35rem .9rem;border-radius:99px}
-@keyframes breathe{50%{transform:scale(1.06)}}
+@keyframes sealPulse{0%,100%{transform:scale(1) rotate(0);filter:drop-shadow(0 6px 10px rgba(110,30,25,.35))}50%{transform:scale(1.1) rotate(-3deg);filter:drop-shadow(0 6px 10px rgba(110,30,25,.35)) drop-shadow(0 0 22px rgba(255,214,170,.95))}}
+@keyframes sealRing{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 
 /* ---------- Card ---------- */
 .card{max-width:480px;margin:0 auto;background:var(--paper);overflow:hidden}
@@ -185,7 +190,7 @@ form .btn{justify-self:center;margin-top:.4rem}
 .end img{width:100%;margin-top:1rem}
 .replay{background:none;border:0;color:var(--ink-soft);font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer;margin-top:.6rem}
 
-@media (prefers-reduced-motion:reduce){.seal{animation:none}.hero-text,.hero.playing #curtain{transition:none}}
+@media (prefers-reduced-motion:reduce){.hero-text{transition-duration:.6s}}
 </style>
 </head>
 <body>
@@ -344,7 +349,7 @@ form .btn{justify-self:center;margin-top:.4rem}
 
   // Opening: the leaf curtain plays on top of the beach loop and fades out, revealing the beach
   var hero=document.getElementById('hero'),v=document.getElementById('curtain'),hl=document.getElementById('heroLoop');
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false; // the opening is short and triggered by the guest's tap, so it plays even with iOS "Reduce motion"
   var textTimer;
   function playLoop(){if(!reduce){var q=hl.play();if(q&&q.catch)q.catch(function(){});}}
   var endTimer;
