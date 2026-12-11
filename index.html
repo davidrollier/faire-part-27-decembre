@@ -205,6 +205,15 @@ form .btn{justify-self:center;margin-top:.4rem}
 .replay{background:none;border:0;color:var(--ink-soft);font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer;margin-top:.6rem}
 
 @media (prefers-reduced-motion:reduce){.hero-text{transition-duration:.6s}}
+/* Scroll cue: appears once the curtain has opened, fades away as soon as the guest scrolls */
+.scroll-cue{position:absolute;z-index:3;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:0;border:0;background:none;cursor:pointer;color:var(--hibiscus);font-family:var(--f-display);font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;text-indent:.3em;text-shadow:0 0 10px var(--paper),0 0 4px var(--paper),0 0 2px var(--paper);opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s;-webkit-tap-highlight-color:transparent}
+.scroll-cue .cue-ring{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(252,245,229,.92);border:1.5px solid var(--hibiscus);box-shadow:0 4px 16px rgba(200,50,59,.28);animation:cueBounce 1.6s ease-in-out infinite}
+.scroll-cue svg{width:30px;height:30px}
+.hero.open .scroll-cue{opacity:1;visibility:visible;transition:opacity 1s ease .6s,visibility 0s}
+html.scrolled .hero .scroll-cue{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+.scroll-cue:focus-visible .cue-ring{outline:3px solid var(--coral);outline-offset:3px}
+@keyframes cueBounce{0%,100%{transform:translateY(0);box-shadow:0 4px 16px rgba(200,50,59,.28)}50%{transform:translateY(12px);box-shadow:0 8px 22px rgba(200,50,59,.4)}}
+@media (prefers-reduced-motion:reduce){.scroll-cue .cue-ring{animation:none}}
 </style>
 </head>
 <body>
@@ -226,6 +235,7 @@ form .btn{justify-self:center;margin-top:.4rem}
       <span class="date-line">27 · 12 · 2027</span>
       <span class="place-line">Île Maurice</span>
     </div>
+    <button class="scroll-cue" id="scrollCue" type="button" aria-label="Faire défiler vers la suite du faire-part"><span aria-hidden="true">Défiler</span><span class="cue-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5l6 5.5 6-5.5"/><path d="M6 12.5l6 5.5 6-5.5" opacity=".55"/></svg></span></button>
   </section>
 
   <section class="invite pad center">
@@ -410,6 +420,12 @@ form .btn{justify-self:center;margin-top:.4rem}
     clearTimeout(textTimer);clearTimeout(endTimer);hl.pause();hl.currentTime=0;v.pause();v.currentTime=0;
     cancelAnimationFrame(raf);setIris(0);hero.classList.add('reset');hero.classList.remove('open','reveal','playing');void hero.offsetWidth;hero.classList.remove('reset');
     window.scrollTo({top:0,behavior:'instant'});lock();});
+  // Scroll cue: hidden as soon as the page leaves the top, back if the guest returns there (e.g. after "Revoir l'ouverture")
+  (function(){var de=document.documentElement,cue=document.getElementById('scrollCue');
+    function onScroll(){de.classList.toggle('scrolled',(window.scrollY||de.scrollTop)>24);}
+    window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+    cue.addEventListener('click',function(){var n=document.getElementById('hero').nextElementSibling;if(n)n.scrollIntoView({behavior:'smooth',block:'start'});});
+  })();
   // Scroll is locked from page load until the curtain has opened (finish() unlocks; 3.6 s safety timer after the tap)
   lock();if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);
   document.addEventListener('touchmove',function(e){if(document.documentElement.classList.contains('locked'))e.preventDefault();},{passive:false});
