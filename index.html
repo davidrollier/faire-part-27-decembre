@@ -187,7 +187,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blush);border-co
 form .btn{justify-self:center;margin-top:.4rem}
 .field-note{font-size:.78rem;letter-spacing:0;text-transform:none;color:var(--ink-soft)}
 .counts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.counts[hidden],#telField[hidden]{display:none}
+.counts[hidden],#telField[hidden],#telOpt[hidden],.tel-flag[hidden]{display:none}
+.tel-wrap{position:relative;display:block}
+.tel-flag{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);display:flex;pointer-events:none}
+.tel-flag svg{width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px rgba(74,47,42,.15)}
+.tel-wrap .tel-flag:not([hidden])+input{padding-left:2.9rem}
 .pays{display:grid;gap:.4rem}
 .pays[hidden]{display:none}
 .pays-q{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
@@ -313,7 +317,7 @@ html.scrolled .hero .scroll-cue{opacity:0;visibility:hidden;transition:opacity .
   <section class="rsvp pad center" aria-labelledby="t-rsvp">
     <span class="eyebrow">Réponse souhaitée</span>
     <h2 id="t-rsvp">Serez-vous là ?</h2>
-    <p class="lede">Merci de nous répondre avant le 1<sup>er</sup> mars 2027 : nous avons besoin de vos réponses assez tôt pour l’organisation et pour vous accompagner dans la recherche de logements.</p>
+    <p class="lede">Merci de nous répondre avant le 1<sup>er</sup> mars 2027 si vous venez de France : nous avons besoin de vos réponses assez tôt pour l’organisation et pour vous accompagner dans la recherche de logements. Si vous êtes à Maurice, vous avez jusqu’au 1<sup>er</sup> octobre 2027.</p>
     <form id="rsvpForm">
       <label for="f-name">Nom et prénom<input id="f-name" name="name" autocomplete="name" required placeholder="Ex. Marie Laval"></label>
       <div class="choice" role="radiogroup" aria-label="Présence">
@@ -327,7 +331,7 @@ html.scrolled .hero .scroll-cue{opacity:0;visibility:hidden;transition:opacity .
           <label><input type="radio" name="pays" value="Maurice" id="p-mu"><span><svg viewBox="0 0 6 4" aria-hidden="true"><rect width="6" height="1" fill="#EA2839"/><rect y="1" width="6" height="1" fill="#1A206D"/><rect y="2" width="6" height="1" fill="#FFD500"/><rect y="3" width="6" height="1" fill="#00A551"/></svg>Maurice</span></label>
         </div>
       </div>
-      <label for="f-tel" id="telField">Numéro WhatsApp<input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Ex. +33 6 12 34 56 78"><small class="field-note">Pour vous ajouter au groupe d’infos du mariage</small></label>
+      <label for="f-tel" id="telField"><span>Numéro WhatsApp<span id="telOpt"> (facultatif)</span></span><span class="tel-wrap"><span class="tel-flag" id="telFlag" aria-hidden="true"></span><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="06 12 34 56 78"></span><small class="field-note">Pour vous ajouter au groupe d’infos du mariage</small></label>
       <div class="counts" id="counts">
         <label for="f-adults">Adultes<select id="f-adults" name="adults"><option>1</option><option selected>2</option></select></label>
         <label for="f-kids">Enfants<select id="f-kids" name="kids"><option selected>0</option><option>1</option><option>2</option><option>3</option></select></label>
@@ -442,11 +446,16 @@ html.scrolled .hero .scroll-cue{opacity:0;visibility:hidden;transition:opacity .
   function caps(a,k){maxA=Math.max(1,Math.min(2,a));maxK=Math.max(0,Math.min(3,k));opts(fa,1,maxA,maxA);opts(fk,0,maxK,0);document.querySelector('label[for=f-kids]').hidden=maxK===0;upd();}
   fa.addEventListener('change',upd);fk.addEventListener('change',upd);
   var no=function(){return document.getElementById('f-no').checked};
-  function presence(){var n=no(),fr=pays()==='France';cs.hidden=n;pf.hidden=n;tf.hidden=n||!fr;ti.required=!n&&fr;rb.textContent=n?'Envoyer ma réponse':'Confirmer ma présence';
+  function presence(){var n=no(),fr=pays()==='France';cs.hidden=n;pf.hidden=n;tf.hidden=n;ti.required=!n&&fr;
+    document.getElementById('telOpt').hidden=fr;ti.placeholder=fr?'06 12 34 56 78':'5712 3456';
+    var src=document.getElementById(fr?'p-fr':'p-mu').nextElementSibling.querySelector('svg');document.getElementById('telFlag').innerHTML=src?src.outerHTML:'';flag();rb.textContent=n?'Envoyer ma réponse':'Confirmer ma présence';
     var tail=RSVP_URL?'':' Ceci est une maquette : rien n’a été envoyé.';
     document.getElementById('thanksText').textContent=(n?'Merci de nous avoir prévenus, vous nous manquerez.':'Votre réponse est notée, à très vite à Maurice !')+tail;}
   // France / Maurice: guessed from the browser (time zone, then language region), the guest can switch it. Phone asked only for France.
   var pf=document.getElementById('paysField');
+  // Flag stands for the +33 / +230 prefix; it steps aside when the guest types a full international number (+44…, 0044…).
+  function flag(){document.getElementById('telFlag').hidden=/^\s*(\+|00)/.test(ti.value);}
+  ti.addEventListener('input',flag);
   function pays(){var c=document.querySelector('input[name=pays]:checked');return c?c.value:'France';}
   (function(){var mu=false;try{mu=/Mauritius/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');}catch(e){}
     if(!mu)mu=(navigator.languages||[navigator.language||'']).some(function(l){return /^mfe|-MU$/i.test(l);});
@@ -461,7 +470,7 @@ html.scrolled .hero .scroll-cue{opacity:0;visibility:hidden;transition:opacity .
     e.preventDefault();
     var done=function(){form.hidden=true;document.getElementById('thanks').hidden=false;};
     if(!RSVP_URL){done();return;}
-    var data={code:code,nom:fn.value.trim(),presence:no()?'Non':'Oui',pays:no()?'':pays(),tel:(no()||pays()!=='France')?'':ti.value.trim(),adultes:no()?0:+fa.value,enfants:no()?0:+fk.value,message:document.getElementById('f-msg').value.trim()};
+    var data={code:code,nom:fn.value.trim(),presence:no()?'Non':'Oui',pays:no()?'':pays(),tel:no()?'':ti.value.trim(),adultes:no()?0:+fa.value,enfants:no()?0:+fk.value,message:document.getElementById('f-msg').value.trim()};
     rb.disabled=true;rb.textContent='Envoi…';
     fetch(RSVP_URL,{method:'POST',body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(d){if(d&&d.ok)done();else throw 0;})
       .catch(function(){rb.disabled=false;presence();alertBox('Oups, la réponse n’est pas partie. Vérifiez votre connexion et réessayez.');});
